@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glassy Black Bouncing Ball</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #fd79a8;
+            --accent-color: #00cec9;
+            --dark-bg: #0f0f1a;
+            --card-bg: rgba(30, 30, 46, 0.6);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --text-color: #ffffff;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c15, #1a1a2e, #16213e);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(108, 92, 231, 0.7);
+            background: linear-gradient(to right, #6c5ce7, #fd79a8, #00cec9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .animation-section, .info-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .animation-section::before, .info-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--primary-color), transparent);
+        }
+        
+        .animation-container {
+            width: 100%;
+            height: 320px;
+            background: var(--glass-bg);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .ball {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #6c5ce7, #341f97);
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 25px rgba(108, 92, 231, 0.7);
+            transition: transform 0.1s;
+            z-index: 10;
+        }
+        
+        .ball::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            filter: blur(1px);
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-color), #5d4ac9);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.5);
+        }
+        
+        button:active {
+            transform: translateY(-1px);
+        }
+        
+        button.stop {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            box-shadow: 0 4px 15px rgba(253, 121, 168, 0.3);
+        }
+        
+        button.stop:hover {
+            box-shadow: 0 6px 20px rgba(253, 121, 168, 0.5);
+        }
+        
+        button.reset {
+            background: linear-gradient(135deg, #00cec9, #00a8a8);
+            box-shadow: 0 4px 15px rgba(0, 206, 201, 0.3);
+        }
+        
+        button.reset:hover {
+            box-shadow: 0 6px 20px rgba(0, 206, 201, 0.5);
+        }
+        
+        .settings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        label i {
+            color: var(--accent-color);
+            width: 20px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(108, 92, 231, 0.7);
+        }
+        
+        .info-section h2 {
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(0, 206, 201, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-section ul {
+            padding-left: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .info-section li {
+            margin-bottom: 12px;
+            position: relative;
+            padding-left: 10px;
+        }
+        
+        .info-section li::before {
+            content: '▸';
+            color: var(--primary-color);
+            position: absolute;
+            left: -15px;
+        }
+        
+        .stats {
+            background: var(--glass-bg);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stats h3 {
+            margin-bottom: 15px;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stats p {
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .stats-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .bounce-effect {
+            animation: bounce 0.3s;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .trail {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-color), transparent);
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .glow {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(108, 92, 231, 0.4), transparent 70%);
+            filter: blur(10px);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        footer {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bouncing Ball</h1>
+            <p class="subtitle">An immersive dark-themed physics simulation with glassmorphic design</p>
+        </header>
+        
+        <section class="animation-section">
+            <div class="animation-container" id="animationContainer">
+                <div class="ball" id="ball"></div>
+            </div>
+            
+            <div class="controls">
+                <button id="startBtn">
+                    <i class="fas fa-play"></i> Start Animation
+                </button>
+                <button id="stopBtn" class="stop">
+                    <i class="fas fa-pause"></i> Stop Animation
+                </button>
+                <button id="resetBtn" class="reset">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+            
+            <div class="settings">
+                <div class="setting-group">
+                    <label for="gravitySlider">
+                        <i class="fas fa-weight-hanging"></i> Gravity: <span id="gravityValue">0.5</span>
+                    </label>
+                    <input type="range" id="gravitySlider" min="0.1" max="2" step="0.1" value="0.5">
+                </div>
+                
+                <div class="setting-group">
+                    <label for="bounceSlider">
+                        <i class="fas fa-basketball-ball"></i> Bounce: <span id="bounceValue">0.7</span>
+                    </label>
+                    <input type="range" id="bounceSlider" min="0.1" max="0.9" step="0.05" value="0.7">
+                </div>
+                
+                <div class="setting-group">
+                    <label for="ballSizeSlider">
+                        <i class="fas fa-expand-arrows-alt"></i> Ball Size: <span id="ballSizeValue">60</span>px
+                    </label>
+                    <input type="range" id="ballSizeSlider" min="30" max="100" step="5" value="60">
+                </div>
+                
+                <div class="setting-group">
+                    <label for="speedSlider">
+                        <i class="fas fa-tachometer-alt"></i> Speed: <span id="speedValue">1</span>x
+                    </label>
+                    <input type="range" id="speedSlider" min="0.5" max="3" step="0.5" value="1">
+                </div>
+            </div>
+        </section>
+        
+        <section class="info-section">
+            <h2><i class="fas fa-star"></i> Animation Features</h2>
+            <ul>
+                <li>Realistic physics simulation with gravity and bounce</li>
+                <li>Customizable parameters for gravity, bounce, ball size, and speed</li>
+                <li>Enhanced visual effects with glassmorphism design</li>
+                <li>Particle effects and glowing trails</li>
+                <li>Real-time statistics tracking</li>
+                <li>Responsive design that works on all devices</li>
+                <li>Performance optimized using requestAnimationFrame</li>
+            </ul>
+            
+            <div class="stats">
+                <h3><i class="fas fa-chart-bar"></i> Real-time Stats</h3>
+                <p>Bounces: <span class="stats-value" id="bounceCount">0</span></p>
+                <p>Current Velocity: <span class="stats-value" id="velocityValue">0</span> px/frame</p>
+                <p>Animation Status: <span class="stats-value" id="statusValue">Stopped</span></p>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Glassy Black Bouncing Ball Animation | Created with HTML, CSS & JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const ball = document.getElementById('ball');
+        const animationContainer = document.getElementById('animationContainer');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Sliders and their value displays
+        const gravitySlider = document.getElementById('gravitySlider');
+        const gravityValue = document.getElementById('gravityValue');
+        const bounceSlider = document.getElementById('bounceSlider');
+        const bounceValue = document.getElementById('bounceValue');
+        const ballSizeSlider = document.getElementById('ballSizeSlider');
+        const ballSizeValue = document.getElementById('ballSizeValue');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        
+        // Stats elements
+        const bounceCount = document.getElementById('bounceCount');
+        const velocityValue = document.getElementById('velocityValue');
+        const statusValue = document.getElementById('statusValue');
+        
+        // Animation variables
+        let animationId;
+        let position = 0;
+        let velocity = 0;
+        let gravity = 0.5;
+        let bounceFactor = 0.7;
+        let ballSize = 60;
+        let speedMultiplier = 1;
+        let bounces = 0;
+        let isAnimating = false;
+        let lastTime = 0;
+        
+        const containerHeight = 320;
+        
+        // Update ball size
+        function updateBallSize() {
+            ball.style.width = ballSize + 'px';
+            ball.style.height = ballSize + 'px';
+        }
+        
+        // Create trail effect
+        function createTrail() {
+            if (!isAnimating) return;
+            
+            const trail = document.createElement('div');
+            trail.classList.add('trail');
+            trail.style.left = ball.style.left;
+            trail.style.top = `calc(${ball.style.top} + ${ballSize/2}px)`;
+            animationContainer.appendChild(trail);
+            
+            // Create glow effect
+            const glow = document.createElement('div');
+            glow.classList.add('glow');
+            glow.style.left = `calc(${ball.style.left} - 20px)`;
+            glow.style.top = `calc(${ball.style.top} - 20px)`;
+            animationContainer.appendChild(glow);
+            
+            // Create particles
+            for (let i = 0; i < 5; i++) {
+                createParticle();
+            }
+            
+            // Remove effects after animation
+            setTimeout(() => {
+                if (trail.parentNode) trail.parentNode.removeChild(trail);
+                if (glow.parentNode) glow.parentNode.removeChild(glow);
+            }, 600);
+        }
+        
+        // Create particle effect
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            const ballRect = ball.getBoundingClientRect();
+            const containerRect = animationContainer.getBoundingClientRect();
+            
+            const x = ballRect.left - containerRect.left + ballSize/2;
+            const y = ballRect.top - containerRect.top + ballSize;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            animationContainer.appendChild(particle);
+            
+            // Animate particle
+            const angle = Math.random() * Math.PI;
+            const speed = 2 + Math.random() * 3;
+            const vx = Math.cos(angle) * speed;
+            const vy = Math.sin(angle) * speed;
+            
+            let opacity = 1;
+            const fadeInterval = setInterval(() => {
+                opacity -= 0.05;
+                particle.style.opacity = opacity;
+                particle.style.left = (parseFloat(particle.style.left) + vx) + 'px';
+                particle.style.top = (parseFloat(particle.style.top) + vy) + 'px';
+                
+                if (opacity <= 0) {
+                    clearInterval(fadeInterval);
+                    if (particle.parentNode) {
+                        particle.parentNode.removeChild(particle);
+                    }
+                }
+            }, 30);
+        }
+        
+        // Animation function
+        function animateBall(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const deltaTime = (timestamp - lastTime) / 16; // Normalize to ~60fps
+            lastTime = timestamp;
+            
+            // Apply gravity with speed multiplier
+            velocity += gravity * speedMultiplier * deltaTime;
+            position += velocity * speedMultiplier * deltaTime;
+            
+            // Check for bounce
+            if (position > containerHeight - ballSize) {
+                position = containerHeight - ballSize;
+                velocity = -velocity * bounceFactor;
+                bounces++;
+                bounceCount.textContent = bounces;
+                
+                // Add bounce effect
+                ball.classList.add('bounce-effect');
+                setTimeout(() => {
+                    ball.classList.remove('bounce-effect');
+                }, 300);
+                
+                // Create trail on bounce
+                createTrail();
+                
+                // Stop animation if bounce is very small
+                if (Math.abs(velocity) < 0.5) {
+                    velocity = 0;
+                    position = containerHeight - ballSize;
+                    isAnimating = false;
+                    statusValue.textContent = 'Stopped';
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                }
+            }
+            
+            // Update ball position with squash and stretch effect
+            ball.style.top = position + 'px';
+            
+            // Add squash effect when hitting the ground
+            if (position >= containerHeight - ballSize - 1) {
+                const squash = Math.min(1.3, 1 + Math.abs(velocity) * 0.05);
+                ball.style.transform = `translateX(-50%) scale(${1 + (squash - 1) * 0.5}, ${squash})`;
+            } else {
+                // Add stretch effect when falling
+                const stretch = Math.min(1.2, 1 + Math.abs(velocity) * 0.03);
+                ball.style.transform = `translateX(-50%) scale(${stretch}, ${1 + (stretch - 1) * 0.5})`;
+            }
+            
+            // Update velocity display
+            velocityValue.textContent = velocity.toFixed(2);
+            
+            // Continue animation
+            if (isAnimating) {
+                animationId = requestAnimationFrame(animateBall);
+            }
+        }
+        
+        // Start animation
+        function startAnimation() {
+            if (!isAnimating) {
+                isAnimating = true;
+                statusValue.textContent = 'Running';
+                lastTime = 0;
+                animationId = requestAnimationFrame(animateBall);
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            }
+        }
+        
+        // Stop animation
+        function stopAnimation() {
+            isAnimating = false;
+            statusValue.textContent = 'Paused';
+            cancelAnimationFrame(animationId);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+        }
+        
+        // Reset animation
+        function resetAnimation() {
+            stopAnimation();
+            position = 0;
+            velocity = 0;
+            bounces = 0;
+            ball.style.top = position + 'px';
+            ball.style.transform = 'translateX(-50%) scale(1, 1)';
+            bounceCount.textContent = bounces;
+            velocityValue.textContent = velocity.toFixed(2);
+            statusValue.textContent = 'Stopped';
+            startBtn.disabled = false;
+            stopBtn.disabled = false;
+        }
+        
+        // Event listeners for buttons
+        startBtn.addEventListener('click', startAnimation);
+        stopBtn.addEventListener('click', stopAnimation);
+        resetBtn.addEventListener('click', resetAnimation);
+        
+        // Event listeners for sliders
+        gravitySlider.addEventListener('input', function() {
+            gravity = parseFloat(this.value);
+            gravityValue.textContent = gravity.toFixed(1);
+        });
+        
+        bounceSlider.addEventListener('input', function() {
+            bounceFactor = parseFloat(this.value);
+            bounceValue.textContent = bounceFactor.toFixed(2);
+        });
+        
+        ballSizeSlider.addEventListener('input', function() {
+            ballSize = parseInt(this.value);
+            ballSizeValue.textContent = ballSize;
+            updateBallSize();
+        });
+        
+        speedSlider.addEventListener('input', function() {
+            speedMultiplier = parseFloat(this.value);
+            speedValue.textContent = speedMultiplier.toFixed(1);
+        });
+        
+        // Initialize
+        updateBallSize();
+        stopBtn.disabled = true;
+    </script>
+</body>
+</html>
